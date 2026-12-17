@@ -5835,6 +5835,14 @@ __syscall int k_msgq_get(struct k_msgq *msgq, void *data, k_timeout_t timeout);
  * This routine reads a message from message queue @a q in a "first in,
  * first out" manner and leaves the message in the queue.
  *
+ * @note The message read is a copy of the head at the time of the call. A
+ * following k_msgq_get() removes the same message only if no other context
+ * calls k_msgq_get(), k_msgq_put_front() or k_msgq_purge() on the queue in
+ * between, either because the caller is the only one to use these routines
+ * on the queue or because all such callers are serialized externally.
+ * k_msgq_put() needs no such restriction, since it adds messages at the
+ * tail.
+ *
  * @isr_ok
  *
  * @param msgq Address of the message queue.
