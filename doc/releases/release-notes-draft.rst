@@ -438,6 +438,10 @@ Libraries / Subsystems
 
 * Utilities
 
+  * :ref:`Deque <sys_deque>` is a header-only, fixed size double-ended queue that copies elements
+    of a fixed size into a user provided buffer and adds or removes them at either end in constant
+    time.
+
   * :c:func:`utf8_is_valid` checks a given number of bytes for well-formed UTF-8
     as defined in :rfc:`3629`; overlong sequences, UTF-16 surrogates and code
     points above U+10FFFF are refused.
