@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: Copyright The Zephyr Project Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+common:
+  tags:
+    - deque
+  integration_platforms:
+    - native_sim
+    - native_sim/native/64
+
+tests:
+  libraries.data_structures.deque: {}
