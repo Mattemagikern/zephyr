@@ -42,7 +42,7 @@ BUILD_ASSERT(sizeof(intptr_t) == sizeof(long));
  * @brief Kernel APIs
  * @defgroup kernel_apis Kernel APIs
  * @since 1.0
- * @version 1.0.0
+ * @version 1.1.0
  * @{
  * @}
  */
@@ -5852,6 +5852,11 @@ __syscall int k_msgq_peek(struct k_msgq *msgq, void *data);
  * and leaves the message in the queue.
  * k_msgq_peek_at(msgq, data, 0) is equivalent to k_msgq_peek(msgq, data)
  *
+ * @deprecated A message queue delivers messages in order and other threads
+ * can add or remove messages between calls, so an index does not reliably
+ * identify a message. Use k_msgq_peek() to read the oldest message, and keep
+ * any per-message accounting outside the queue.
+ *
  * @isr_ok
  *
  * @param msgq Address of the message queue.
@@ -5861,7 +5866,7 @@ __syscall int k_msgq_peek(struct k_msgq *msgq, void *data);
  * @retval 0 Message read.
  * @retval -ENOMSG Returned when the queue has no message at index.
  */
-__syscall int k_msgq_peek_at(struct k_msgq *msgq, void *data, uint32_t idx);
+__deprecated __syscall int k_msgq_peek_at(struct k_msgq *msgq, void *data, uint32_t idx);
 
 /**
  * @brief Purge a message queue.

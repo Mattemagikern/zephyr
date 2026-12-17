@@ -831,6 +831,7 @@ ZTEST(msgq_api_1cpu, test_msgq_thread_pending)
  *
  * @see k_msgq_peek_at()
  */
+TOOLCHAIN_DISABLE_WARNING(TOOLCHAIN_WARNING_DEPRECATED_DECLARATIONS)
 ZTEST_USER(msgq_api, test_msgq_peek_at)
 {
 	uint32_t read_data;
@@ -854,6 +855,7 @@ ZTEST_USER(msgq_api, test_msgq_peek_at)
 
 	k_msgq_purge(&kmsgq);
 }
+TOOLCHAIN_ENABLE_WARNING(TOOLCHAIN_WARNING_DEPRECATED_DECLARATIONS)
 
 /**
  * @}

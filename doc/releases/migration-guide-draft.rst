@@ -67,6 +67,10 @@ Kernel
 * ``z_clock_hw_cycles_per_sec`` can no longer be assigned. Timer drivers and SoC code that set the
   system timer frequency at run time must call ``z_sys_clock_hw_cycles_per_sec_set()`` instead.
 
+* :c:func:`k_msgq_peek_at` is deprecated. Other threads can add or remove messages between calls,
+  so an index does not reliably identify a message. Use :c:func:`k_msgq_peek` to read the oldest
+  message, and track any per-message data, such as a byte count, outside the queue.
+
 * Message queues store their messages in a :ref:`deque <sys_deque>`, which limits the message size
   and the maximum number of messages to 65535 each. :c:macro:`K_MSGQ_DEFINE` and related macros
   fail the build for larger values, :c:func:`k_msgq_alloc_init` returns ``-EINVAL`` and
