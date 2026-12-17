@@ -21,9 +21,9 @@ A message queue has the following key properties:
 
 * A **ring buffer** of data items that have been sent but not yet received.
 
-* A **data item size**, measured in bytes.
+* A **data item size**, measured in bytes, of at most 65535 bytes.
 
-* A **maximum quantity** of data items that can be queued in the ring buffer.
+* A **maximum quantity** of data items that can be queued in the ring buffer, at most 65535.
 
 A message queue must be initialized before it can be used.
 This sets its ring buffer to empty.

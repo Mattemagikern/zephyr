@@ -67,6 +67,16 @@ Kernel
 * ``z_clock_hw_cycles_per_sec`` can no longer be assigned. Timer drivers and SoC code that set the
   system timer frequency at run time must call ``z_sys_clock_hw_cycles_per_sec_set()`` instead.
 
+* Message queues store their messages in a :ref:`deque <sys_deque>`, which limits the message size
+  and the maximum number of messages to 65535 each. :c:macro:`K_MSGQ_DEFINE` and related macros
+  fail the build for larger values, :c:func:`k_msgq_alloc_init` returns ``-EINVAL`` and
+  :c:func:`k_msgq_init` asserts. ``osMessageQueueNew()`` returns ``NULL`` for larger values.
+  :kconfig:option:`CONFIG_MSG_SIZE_MAX` and :kconfig:option:`CONFIG_POSIX_MQ_OPEN_MAX` are limited
+  to the same range. The internal ``struct k_msgq`` fields ``msg_size``, ``max_msgs``,
+  ``used_msgs``, ``buffer_start``, ``buffer_end``, ``read_ptr`` and ``write_ptr`` are removed. Use
+  :c:func:`k_msgq_get_attrs`, :c:func:`k_msgq_num_used_get` and :c:func:`k_msgq_num_free_get`
+  instead.
+
 Boards
 ******
 
