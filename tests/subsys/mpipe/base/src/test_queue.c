@@ -123,7 +123,8 @@ ZTEST_F(test_queue, test_size_property_bounds_the_msgq)
 	zassert_ok(mpipe_object_get_properties(queue_object(queue), MPIPE_PROP_BASE_QUEUE_SIZE,
 					       &read_back, MPIPE_PROP_LIST_END));
 	zassert_equal(read_back, 2);
-	zassert_equal(queue->msgq.max_msgs, 2 + 2, "size plus the two sentinel slots");
+	zassert_equal(sys_deque_capacity(&queue->msgq.deque), 2 + 2,
+		      "size plus the two sentinel slots");
 
 	queue_leave_paused(queue);
 }

@@ -24,6 +24,7 @@
 #include <zephyr/sys/mem_stats.h>
 #include <zephyr/sys/iterable_sections.h>
 #include <zephyr/sys/ring_buffer.h>
+#include <zephyr/sys/deque.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -5560,20 +5561,8 @@ struct k_msgq {
 	_wait_q_t wait_q;
 	/** Lock */
 	struct k_spinlock lock;
-	/** Message size */
-	size_t msg_size;
-	/** Maximal number of messages */
-	uint32_t max_msgs;
-	/** Start of message buffer */
-	char *buffer_start;
-	/** End of message buffer */
-	char *buffer_end;
-	/** Read pointer */
-	char *read_ptr;
-	/** Write pointer */
-	char *write_ptr;
-	/** Number of used messages */
-	uint32_t used_msgs;
+	/** Message ring buffer */
+	struct sys_deque deque;
 
 	Z_DECL_POLL_EVENT
 
@@ -5595,13 +5584,7 @@ struct k_msgq {
 	{ \
 	.wait_q = Z_WAIT_Q_INIT(&obj.wait_q), \
 	.lock = {}, \
-	.msg_size = q_msg_size, \
-	.max_msgs = q_max_msgs, \
-	.buffer_start = q_buffer, \
-	.buffer_end = q_buffer + (q_max_msgs * q_msg_size), \
-	.read_ptr = q_buffer, \
-	.write_ptr = q_buffer, \
-	.used_msgs = 0, \
+	.deque = SYS_DEQUE_INITIALIZER(q_buffer, q_msg_size, q_max_msgs), \
 	Z_POLL_EVENT_OBJ_INIT(obj) \
 	.flags = 0, \
 	}
@@ -5641,15 +5624,17 @@ struct k_msgq_attrs {
  *       instead.
  *
  * @param q_name Name of the message queue.
- * @param q_msg_size Message size (in bytes). Must not be zero.
- * @param q_max_msgs Maximum number of messages that can be queued. Must not
- *                   be zero.
+ * @param q_msg_size Message size (in bytes), 1 to UINT16_MAX.
+ * @param q_max_msgs Maximum number of messages that can be queued, 1 to
+ *                   UINT16_MAX.
  * @param q_align Alignment of the message queue's ring buffer (power of 2).
  *
  */
 #define K_MSGQ_DEFINE(q_name, q_msg_size, q_max_msgs, q_align)		\
-	BUILD_ASSERT((q_msg_size) > 0, "q_msg_size must not be zero");	\
-	BUILD_ASSERT((q_max_msgs) > 0, "q_max_msgs must not be zero");	\
+	BUILD_ASSERT(((q_msg_size) > 0) && ((q_msg_size) <= UINT16_MAX),	\
+		     "q_msg_size must be in range 1..UINT16_MAX");		\
+	BUILD_ASSERT(((q_max_msgs) > 0) && ((q_max_msgs) <= UINT16_MAX),	\
+		     "q_max_msgs must be in range 1..UINT16_MAX");		\
 	static char __noinit __aligned(q_align)				\
 		_k_fifo_buf_##q_name[(q_max_msgs) * (q_msg_size)];	\
 	STRUCT_SECTION_ITERABLE(k_msgq, q_name) =			\
@@ -5664,15 +5649,17 @@ struct k_msgq_attrs {
  * ring buffer is not necessary, setting @a q_align to 1 is sufficient.
  *
  * @param q_name Name of the message queue.
- * @param q_msg_size Message size (in bytes). Must not be zero.
- * @param q_max_msgs Maximum number of messages that can be queued. Must not
- *                   be zero.
+ * @param q_msg_size Message size (in bytes), 1 to UINT16_MAX.
+ * @param q_max_msgs Maximum number of messages that can be queued, 1 to
+ *                   UINT16_MAX.
  * @param q_align Alignment of the message queue's ring buffer (power of 2).
  *
  */
 #define K_MSGQ_DEFINE_STATIC(q_name, q_msg_size, q_max_msgs, q_align)	\
-	BUILD_ASSERT((q_msg_size) > 0, "q_msg_size must not be zero");	\
-	BUILD_ASSERT((q_max_msgs) > 0, "q_max_msgs must not be zero");	\
+	BUILD_ASSERT(((q_msg_size) > 0) && ((q_msg_size) <= UINT16_MAX),	\
+		     "q_msg_size must be in range 1..UINT16_MAX");		\
+	BUILD_ASSERT(((q_max_msgs) > 0) && ((q_max_msgs) <= UINT16_MAX),	\
+		     "q_max_msgs must be in range 1..UINT16_MAX");		\
 	static char __noinit __aligned(q_align)				\
 		_k_fifo_buf_##q_name[(q_max_msgs) * (q_msg_size)];	\
 	static STRUCT_SECTION_ITERABLE(k_msgq, q_name) =		\
@@ -5696,8 +5683,8 @@ struct k_msgq_attrs {
  *
  * @param q_name Name of the message queue.
  * @param q_msg_type Type of each message.
- * @param q_max_msgs Maximum number of messages that can be queued. Must not
- *                   be zero.
+ * @param q_max_msgs Maximum number of messages that can be queued, 1 to
+ *                   UINT16_MAX.
  */
 #define K_MSGQ_DEFINE_TYPE(q_name, q_msg_type, q_max_msgs) \
 	K_MSGQ_DEFINE(q_name, sizeof(q_msg_type), q_max_msgs, __alignof(q_msg_type))
@@ -5711,8 +5698,8 @@ struct k_msgq_attrs {
  *
  * @param q_name Name of the message queue.
  * @param q_msg_type Type of each message.
- * @param q_max_msgs Maximum number of messages that can be queued. Must not
- *                   be zero.
+ * @param q_max_msgs Maximum number of messages that can be queued, 1 to
+ *                   UINT16_MAX.
  */
 #define K_MSGQ_DEFINE_STATIC_TYPE(q_name, q_msg_type, q_max_msgs) \
 	K_MSGQ_DEFINE_STATIC(q_name, sizeof(q_msg_type), q_max_msgs, __alignof(q_msg_type))
@@ -5728,9 +5715,9 @@ struct k_msgq_attrs {
  *
  * @param msgq Address of the message queue.
  * @param buffer Pointer to ring buffer that holds queued messages.
- * @param msg_size Message size (in bytes), must not be zero.
- * @param max_msgs Maximum number of messages that can be queued, must not be
- *	zero.
+ * @param msg_size Message size (in bytes), 1 to UINT16_MAX.
+ * @param max_msgs Maximum number of messages that can be queued, 1 to
+ *	UINT16_MAX.
  */
 void k_msgq_init(struct k_msgq *msgq, char *buffer, size_t msg_size,
 		 uint32_t max_msgs);
@@ -5752,7 +5739,7 @@ void k_msgq_init(struct k_msgq *msgq, char *buffer, size_t msg_size,
  *
  * @return 0 on success, -ENOMEM if there was insufficient memory in the
  *	thread's resource pool, or -EINVAL if @p msg_size or @p max_msgs is
- *	zero or the size parameters cause an integer overflow.
+ *	zero or larger than UINT16_MAX.
  */
 __syscall int k_msgq_alloc_init(struct k_msgq *msgq, size_t msg_size,
 				uint32_t max_msgs);
@@ -5913,7 +5900,7 @@ __syscall void  k_msgq_get_attrs(struct k_msgq *msgq,
 
 static inline uint32_t z_impl_k_msgq_num_free_get(struct k_msgq *msgq)
 {
-	return msgq->max_msgs - msgq->used_msgs;
+	return sys_deque_capacity(&msgq->deque) - sys_deque_size(&msgq->deque);
 }
 
 /**
@@ -5929,7 +5916,7 @@ __syscall uint32_t k_msgq_num_used_get(struct k_msgq *msgq);
 
 static inline uint32_t z_impl_k_msgq_num_used_get(struct k_msgq *msgq)
 {
-	return msgq->used_msgs;
+	return sys_deque_size(&msgq->deque);
 }
 
 /** @} */

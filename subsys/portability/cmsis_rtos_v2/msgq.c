@@ -37,6 +37,11 @@ osMessageQueueId_t osMessageQueueNew(uint32_t msg_count, uint32_t msg_size,
 		return NULL;
 	}
 
+	if ((msg_count == 0U) || (msg_count > UINT16_MAX) ||
+	    (msg_size == 0U) || (msg_size > UINT16_MAX)) {
+		return NULL;
+	}
+
 	if ((attr != NULL) && (attr->mq_size < msg_count * msg_size)) {
 		return NULL;
 	}
@@ -173,7 +178,7 @@ uint32_t osMessageQueueGetCapacity(osMessageQueueId_t msgq_id)
 	if (msgq == NULL) {
 		return 0;
 	} else {
-		return msgq->z_msgq.max_msgs;
+		return sys_deque_capacity(&msgq->z_msgq.deque);
 	}
 }
 
@@ -187,7 +192,7 @@ uint32_t osMessageQueueGetMsgSize(osMessageQueueId_t msgq_id)
 	if (msgq == NULL) {
 		return 0;
 	} else {
-		return msgq->z_msgq.msg_size;
+		return msgq->z_msgq.deque.elem_size;
 	}
 }
 

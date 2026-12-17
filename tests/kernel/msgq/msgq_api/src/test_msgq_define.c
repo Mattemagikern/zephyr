@@ -32,7 +32,7 @@ ZTEST(msgq_api, test_define_public)
 {
 	zassert_equal(k_msgq_num_free_get(&kmsgq_public), MSGQ_LEN);
 	zassert_equal(k_msgq_num_used_get(&kmsgq_public), 0);
-	zassert_equal(kmsgq_public.msg_size, MSG_SIZE);
+	zassert_equal(kmsgq_public.deque.elem_size, MSG_SIZE);
 }
 
 /**
@@ -49,7 +49,7 @@ ZTEST(msgq_api, test_define_static)
 {
 	zassert_equal(k_msgq_num_free_get(&kmsgq_static), MSGQ_LEN);
 	zassert_equal(k_msgq_num_used_get(&kmsgq_static), 0);
-	zassert_equal(kmsgq_static.msg_size, MSG_SIZE);
+	zassert_equal(kmsgq_static.deque.elem_size, MSG_SIZE);
 }
 
 /**
@@ -66,7 +66,7 @@ ZTEST(msgq_api, test_define_type)
 {
 	zassert_equal(k_msgq_num_free_get(&kmsgq_type), MSGQ_LEN);
 	zassert_equal(k_msgq_num_used_get(&kmsgq_type), 0);
-	zassert_equal(kmsgq_type.msg_size, sizeof(struct typed_msgq_msg));
+	zassert_equal(kmsgq_type.deque.elem_size, sizeof(struct typed_msgq_msg));
 }
 
 /**
@@ -83,5 +83,5 @@ ZTEST(msgq_api, test_define_static_type)
 {
 	zassert_equal(k_msgq_num_free_get(&kmsgq_static_type), MSGQ_LEN);
 	zassert_equal(k_msgq_num_used_get(&kmsgq_static_type), 0);
-	zassert_equal(kmsgq_static_type.msg_size, sizeof(struct typed_msgq_msg));
+	zassert_equal(kmsgq_static_type.deque.elem_size, sizeof(struct typed_msgq_msg));
 }

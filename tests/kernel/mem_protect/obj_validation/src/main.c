@@ -265,7 +265,7 @@ ZTEST(object_validation, test_kobj_release_uninitialized)
 	zassert_not_null(msgq, "Can not allocate dynamic kernel object");
 
 	(void)memset(msgq, 0, sizeof(*msgq));
-	msgq->buffer_start = buf;
+	msgq->deque.buf = buf;
 	msgq->flags = K_MSGQ_FLAG_ALLOC;
 	k_object_access_revoke(msgq, _current);
 	zassert_equal(k_object_validate(k_object_find(msgq), K_OBJ_MSGQ, 0), -EBADF,

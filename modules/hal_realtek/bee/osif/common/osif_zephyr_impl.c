@@ -702,8 +702,8 @@ bool os_msg_queue_delete_intern_zephyr(void *handle, const char *func, uint32_t 
 	}
 
 	if ((msgq->flags & K_MSGQ_FLAG_ALLOC) != 0U) {
-		k_heap_free(get_heap_by_type(RAM_TYPE_DATA_ON), msgq->buffer_start);
-		msgq->buffer_start = NULL;
+		k_heap_free(get_heap_by_type(RAM_TYPE_DATA_ON), msgq->deque.buf);
+		msgq->deque.buf = NULL;
 		msgq->flags &= ~K_MSGQ_FLAG_ALLOC;
 		k_mem_slab_free(&osif_msgq_slab, (void *)msgq);
 		return true;

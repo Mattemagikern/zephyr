@@ -620,7 +620,7 @@ K_KERNEL_THREAD_DEFINE(nxp_hci_rx_thread, CONFIG_BT_DRV_RX_STACK_SIZE, bt_rx_thr
  *
  * When bt_rx_thread is blocked in k_msgq_get(K_FOREVER), k_msgq_put()
  * copies the frame directly into the thread's stack buffer without
- * incrementing msgq->used_msgs (kernel/msg_q.c).  A K_NO_WAIT drain
+ * adding it to the queue (kernel/msg_q.c).  A K_NO_WAIT drain
  * loop therefore misses any frame the thread already holds.  To close
  * this gap: drain the queue buffer first, then post a sentinel frame
  * (data == NULL) with K_FOREVER.  Because the queue is FIFO, when

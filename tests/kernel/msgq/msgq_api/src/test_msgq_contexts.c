@@ -469,7 +469,7 @@ ZTEST_USER(msgq_api, test_msgq_peek)
  * Test steps:
  * - Initialize a length-2 queue and put one message.
  * - Start a consumer that gets two messages, then put the second message.
- * - After the exchange, verify the write pointer is not at buffer_start.
+ * - After the exchange, verify the write position is not at the buffer start.
  *
  * Expected result:
  * - Messages pass correctly and the write pointer wraps within the ring buffer.
@@ -493,7 +493,8 @@ ZTEST(msgq_api, test_msgq_thread_overflow)
 	msgq_thread_overflow(&kmsgq);
 
 	/*verify the write pointer not reset to the buffer start*/
-	zassert_false(msgq.write_ptr == msgq.buffer_start,
+	zassert_false(z_sys_deque_slot(&msgq.deque, sys_deque_size(&msgq.deque)) ==
+		      msgq.deque.buf,
 		"Invalid add operation of message queue");
 }
 

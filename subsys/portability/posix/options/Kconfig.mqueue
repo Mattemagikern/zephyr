@@ -12,6 +12,7 @@ if POSIX_MESSAGE_PASSING
 config POSIX_MQ_OPEN_MAX
 	int "Maximum number of messages in a POSIX message queue"
 	default 16
+	range 1 $(UINT16_MAX)
 	help
 	  Mention maximum number of messages in message queue in POSIX compliant
 	  application.
@@ -25,6 +26,7 @@ config POSIX_MQ_PRIO_MAX
 config MSG_SIZE_MAX
 	int "Maximum size of a POSIX message"
 	default 16
+	range 1 $(UINT16_MAX)
 	help
 	  Mention maximum size of message in bytes.
 

@@ -473,7 +473,7 @@ static int32_t send_message(mqueue_desc *mqd, const char *msg_ptr, size_t msg_le
 		timeout = K_NO_WAIT;
 	}
 
-	if (msg_len >  mqd->mqueue->queue.msg_size) {
+	if (msg_len >  mqd->mqueue->queue.deque.elem_size) {
 		errno = EMSGSIZE;
 		return ret;
 	}
@@ -524,7 +524,7 @@ static int32_t receive_message(mqueue_desc *mqd, char *msg_ptr, size_t msg_len,
 		return ret;
 	}
 
-	if (msg_len < mqd->mqueue->queue.msg_size) {
+	if (msg_len < mqd->mqueue->queue.deque.elem_size) {
 		errno = EMSGSIZE;
 		return ret;
 	}
@@ -536,7 +536,7 @@ static int32_t receive_message(mqueue_desc *mqd, char *msg_ptr, size_t msg_len,
 	if (k_msgq_get(&mqd->mqueue->queue, (void *)msg_ptr, timeout) != 0) {
 		errno = K_TIMEOUT_EQ(timeout, K_NO_WAIT) ? EAGAIN : ETIMEDOUT;
 	} else {
-		ret = mqd->mqueue->queue.msg_size;
+		ret = mqd->mqueue->queue.deque.elem_size;
 	}
 
 	return ret;

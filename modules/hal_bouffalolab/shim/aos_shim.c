@@ -159,7 +159,7 @@ int aos_queue_recv(void *queue_handle, unsigned int ms, void *msg, unsigned int 
 	ret = k_msgq_get(&q->msgq, msg, timeout);
 	if (ret == 0) {
 		if (size != NULL) {
-			*size = (unsigned int)q->msgq.msg_size;
+			*size = (unsigned int)q->msgq.deque.elem_size;
 		}
 		return 0;
 	}
