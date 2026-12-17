@@ -179,8 +179,15 @@ static void modem_backend_uart_async_hwfc_event_handler(const struct device *dev
 			rx_buf_ref(&backend->async, evt->data.rx.buf);
 			rx_event.buf = &evt->data.rx.buf[evt->data.rx.offset];
 			rx_event.len = evt->data.rx.len;
+#if CONFIG_MODEM_STATS
+			atomic_add(&backend->async.rx_queued_bytes, (atomic_val_t)rx_event.len);
+#endif
 			err = k_msgq_put(&backend->async.rx_queue, &rx_event, K_NO_WAIT);
 			if (err) {
+#if CONFIG_MODEM_STATS
+				atomic_sub(&backend->async.rx_queued_bytes,
+					   (atomic_val_t)rx_event.len);
+#endif
 				backend->receive_dropped += evt->data.rx.len;
 				LOG_WRN("%s: RX queue overflow: %d (dropped %u)",
 					backend->uart->name, err, evt->data.rx.len);
@@ -329,15 +336,9 @@ static int modem_backend_uart_async_hwfc_receive(void *data, uint8_t *buf, size_
 	size_t copy_size = 0;
 
 #if CONFIG_MODEM_STATS
-	struct rx_queue_event rx_event;
-	size_t reserved = backend->async.rx_event.len;
+	uint32_t reserved = backend->async.rx_event.len +
+			    (uint32_t)atomic_get(&backend->async.rx_queued_bytes);
 
-	for (int i = 0; i < k_msgq_num_used_get(&backend->async.rx_queue); i++) {
-		if (k_msgq_peek_at(&backend->async.rx_queue, &rx_event, i)) {
-			break;
-		}
-		reserved += rx_event.len;
-	}
 	advertise_receive_buf_stats(backend, reserved);
 #endif
 	while (size > received) {
@@ -349,6 +350,10 @@ static int modem_backend_uart_async_hwfc_receive(void *data, uint8_t *buf, size_
 				       K_NO_WAIT)) {
 				break;
 			}
+#if CONFIG_MODEM_STATS
+			atomic_sub(&backend->async.rx_queued_bytes,
+				   (atomic_val_t)backend->async.rx_event.len);
+#endif
 		}
 		copy_size = MIN(size - received, backend->async.rx_event.len);
 		memcpy(buf, backend->async.rx_event.buf, copy_size);
@@ -470,6 +475,9 @@ int modem_backend_uart_async_init(struct modem_backend_uart *backend,
 	}
 	k_msgq_init(&backend->async.rx_queue, (char *)&backend->async.rx_queue_buf,
 		sizeof(struct rx_queue_event), CONFIG_MODEM_BACKEND_UART_ASYNC_HWFC_BUFFER_COUNT);
+#if CONFIG_MODEM_STATS
+	atomic_set(&backend->async.rx_queued_bytes, 0);
+#endif
 
 	backend->async.common.transmit_buf = config->transmit_buf;
 	backend->async.common.transmit_buf_size = config->transmit_buf_size;

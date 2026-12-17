@@ -50,6 +50,9 @@ struct modem_backend_uart_async {
 	struct k_msgq rx_queue;
 	struct rx_queue_event rx_event;
 	struct rx_queue_event rx_queue_buf[CONFIG_MODEM_BACKEND_UART_ASYNC_HWFC_BUFFER_COUNT];
+#if CONFIG_MODEM_STATS
+	atomic_t rx_queued_bytes;
+#endif
 	uint32_t rx_buf_size;
 	uint8_t rx_buf_count;
 };
