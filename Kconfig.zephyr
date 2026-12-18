@@ -37,6 +37,8 @@ osource "$(TOOLCHAIN_KCONFIG_DIR)/Kconfig.defconfig"
 # This loads the testsuite defconfig
 source "subsys/testsuite/Kconfig.defconfig"
 
+source "profiles/Kconfig"
+
 menu "Modules"
 
 source "modules/Kconfig"
@@ -677,7 +679,7 @@ endmenu # Code Generation
 
 endmenu
 
-choice
+choice CHECKIF_MODE
 	prompt "Error checking behavior for CHECK macro"
 	default RUNTIME_ERROR_CHECKS
 

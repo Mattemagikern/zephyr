@@ -1,0 +1,11 @@
+# Copyright (c) 2026 Måns Ansgariusson <mansgariusson@gmail.com>
+# SPDX-License-Identifier: Apache-2.0
+
+configdefault DEBUG
+	default y
+
+configdefault ASSERT
+	default y
+
+configdefault THREAD_NAME
+	default y

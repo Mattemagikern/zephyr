@@ -1,0 +1,57 @@
+# Copyright (c) 2026 Måns Ansgariusson <mansgariusson@gmail.com>
+# SPDX-License-Identifier: Apache-2.0
+
+choice BUILD_PROFILE
+	prompt "Build profile"
+	default BUILD_PROFILE_BENCHMARK if ZTEST_BENCHMARK
+	default BUILD_PROFILE_TEST if ZTEST
+	default BUILD_PROFILE_TEST if TEST
+	default BUILD_PROFILE_NONE
+	help
+	  A build profile changes the defaults of other options. Shield, board
+	  and SoC defaults take precedence over profile defaults, and any
+	  option set explicitly takes precedence over both.
+
+config BUILD_PROFILE_NONE
+	bool "None"
+	help
+	  Leave all defaults unchanged.
+
+config BUILD_PROFILE_DEBUG
+	bool "Debug"
+	help
+	  Default to a build suited for debugging.
+
+config BUILD_PROFILE_BENCHMARK
+	bool "Benchmark"
+	help
+	  Default to a build suited for measuring performance.
+
+config BUILD_PROFILE_TEST
+	bool "Test"
+	help
+	  Default to a build suited for running tests.
+
+config BUILD_PROFILE_RELEASE
+	bool "Release"
+	help
+	  Default to a build suited for deployment.
+
+endchoice
+
+if BUILD_PROFILE_DEBUG
+rsource "Kconfig.debug"
+endif
+
+if BUILD_PROFILE_BENCHMARK
+rsource "Kconfig.benchmark"
+endif
+
+if BUILD_PROFILE_TEST
+rsource "Kconfig.test"
+endif
+
+if BUILD_PROFILE_RELEASE
+rsource "Kconfig.release"
+endif
+
