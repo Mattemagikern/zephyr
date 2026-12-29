@@ -12,3 +12,4 @@ queue implementations; each page below documents one of them in full.
 
    k_work.rst
    fifo.rst
+   priority.rst
