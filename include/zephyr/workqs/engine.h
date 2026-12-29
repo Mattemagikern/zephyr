@@ -21,7 +21,7 @@
  *
  * A work queue defers work from interrupt context or from a high-priority
  * thread to one or more dedicated worker threads. Each variant (for example
- * @ref workq_fifo_apis) supplies the policy that
+ * @ref workq_fifo_apis or @ref workq_prio_apis) supplies the policy that
  * determines the order in which ready work is executed.
  */
 

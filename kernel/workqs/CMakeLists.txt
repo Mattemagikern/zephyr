@@ -4,6 +4,7 @@
 target_sources(kernel PRIVATE
   engine.c
   fifo.c
+  priority.c
   system.c
   thread.c
   )
